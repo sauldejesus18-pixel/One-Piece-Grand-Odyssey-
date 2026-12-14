@@ -1,4 +1,4 @@
-# One Piece: Grand Odyssey (v0.1)
+# One Piece: Grand Odyssey (v0.3)
 
 GDR Open World offline a tema One Piece con doppia campagna (**Rotta Canonica** vs **Rotta Parallela**), **Editor Jolly Roger personalizzato**, gestione completa di ciurma, equipaggiamento e nave, e combattimenti a turni con combo ritmiche ispirate a *The Legend of Dragoon*.
 
