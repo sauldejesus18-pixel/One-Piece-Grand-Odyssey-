@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#1a1108">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>One Piece: Grand Odyssey</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="icon.png">
+    <link rel="apple-touch-icon" href="icon.png">
+</head>
+<body>
+    <div id="game-container">
+        <!-- SCHERMATA INIZIALE -->
+        <div id="start-screen" class="screen active">
+            <div class="title-emblem">
+                <img src="icon.png" alt="Logo" class="app-logo-preview">
+            </div>
+            <div class="manga-title">ONE PIECE</div>
+            <div class="sub-title">GRAND ODYSSEY</div>
+            <div class="menu-buttons">
+                <button onclick="startGamePrompt()">NUOVA AVVENTURA</button>
+                <button id="btn-continue" onclick="loadGame()" style="display:none;">CONTINUA</button>
+                <button id="btn-install" onclick="triggerInstall()" style="display:none;" class="btn-install">INSTALLA APP OFFLINE</button>
+                <button onclick="toggleModal('credits-modal')">NOTE DI BORDO</button>
+            </div>
+            <div class="offline-badge">Giocabile 100% Offline &bull; PWA Installabile</div>
+        </div>
+
+        <!-- CREAZIONE PERSONAGGIO & JOLLY ROGER -->
+        <div id="creation-screen" class="screen">
+            <h2 class="panel-title">SCEGLI IL TUO DESTINO</h2>
+            <div class="mode-selector">
+                <div class="mode-card selected" id="mode-canon" onclick="selectMode('canon')">
+                    <h3>ROTTA CANONICA</h3>
+                    <p>Interpreta Monkey D. Luffy. Rivivi la storia originale dal Mare Orientale con la ciurma di Cappello di Paglia.</p>
+                </div>
+                <div class="mode-card" id="mode-parallel" onclick="selectMode('parallel')">
+                    <h3>ROTTA PARALLELA</h3>
+                    <p>Crea il tuo Capitano, disegna il tuo Jolly Roger personalizzato e recluta compagni con storie inedite.</p>
+                </div>
+            </div>
+
+            <div id="custom-character-panel" style="display:none;">
+                <div class="creation-grid">
+                    <div class="creation-col">
+                        <div class="form-group">
+                            <label>Nome del Capitano:</label>
+                            <input type="text" id="char-name" value="Capitano Drake" maxlength="16">
+                        </div>
+                        <div class="form-group">
+                            <label>Nome della Ciurma:</label>
+                            <input type="text" id="crew-name" value="Pirati dell'Alba" maxlength="22">
+                        </div>
+                        <div class="form-group">
+                            <label>Stile di Combattimento:</label>
+                            <select id="char-style" onchange="updateStyleDesc()">
+                                <option value="Spadaccino">Spadaccino (Attacco alto, combo rapide)</option>
+                                <option value="Lottatore">Lottatore (HP e Difesa alti, colpi pesanti)</option>
+                                <option value="Tiratore">Tiratore (Agilità, critici e carica SP)</option>
+                            </select>
+                            <p id="style-desc" class="desc-text">Maestro delle lame: alto attacco e combo veloci.</p>
+                        </div>
+                        <div class="form-group">
+                            <label>Eredità del Frutto del Diavolo:</label>
+                            <select id="char-fruit">
+                                <option value="none">Nessun Frutto (Via dell'Haki puro, nessun malus in acqua)</option>
+                                <option value="random">Frutto Casuale (Potere canonico estratto dal mare)</option>
+                                <option value="mysterious">Frutto Inedito (Sconosciuto, si evolve e si svela con te)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- EDITOR JOLLY ROGER PERSONALIZZATO -->
+                    <div class="creation-col jolly-editor-box">
+                        <h4>CREA IL TUO JOLLY ROGER</h4>
+                        <canvas id="jolly-preview-canvas" width="160" height="160"></canvas>
+                        <div class="jolly-controls">
+                            <label>Sfondo Bandiera:
+                                <select id="jr-bg" onchange="updateJollyPreview()">
+                                    <option value="#111111">Nero Pirata Classico</option>
+                                    <option value="#7a1616">Rosso Cremisi</option>
+                                    <option value="#132c4a">Blu Abisso</option>
+                                    <option value="#2c1d11">Marrone Cuoio</option>
+                                </select>
+                            </label>
+                            <label>Simbolo Dietro:
+                                <select id="jr-back" onchange="updateJollyPreview()">
+                                    <option value="bones">Ossa Incrociate</option>
+                                    <option value="swords">Sciabole Incrociate</option>
+                                    <option value="anchor">Ancora Dorata</option>
+                                    <option value="flames">Fiamme / Sole</option>
+                                </select>
+                            </label>
+                            <label>Copricapo Teschio:
+                                <select id="jr-hat" onchange="updateJollyPreview()">
+                                    <option value="captain">Cappello da Capitano</option>
+                                    <option value="bandana">Bandana Pirata</option>
+                                    <option value="crown">Corona Reale</option>
+                                    <option value="horns">Elmo Cornuto</option>
+                                </select>
+                            </label>
+                            <label>Segno Distintivo:
+                                <select id="jr-scar" onchange="updateJollyPreview()">
+                                    <option value="none">Nessuno</option>
+                                    <option value="eye_scar">Cicatrice sull'Occhio</option>
+                                    <option value="eyepatch">Benda sull'Occhio</option>
+                                    <option value="moustache">Baffi da Corsaro</option>
+                                </select>
+                            </label>
+                            <label>Colore Dettagli:
+                                <input type="color" id="jr-accent" value="#f1a208" onchange="updateJollyPreview()">
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="action-row">
+                <button class="btn-back" onclick="showScreen('start-screen')">INDIETRO</button>
+                <button class="btn-confirm" onclick="confirmCharacter()">SALPA ALL'AVVENTURA!</button>
+            </div>
+        </div>
+
+        <!-- SCHERMATA OPEN WORLD (MAPPA NAUTICA) -->
+        <div id="world-screen" class="screen">
+            <div class="top-bar">
+                <div class="hud-left">
+                    <canvas id="hud-jolly-canvas" width="44" height="44"></canvas>
+                    <div class="stats-box">
+                        <div id="player-tagline">Capitano: Luffy</div>
+                        <div class="sub-stats">
+                            Berry: <b id="ui-berry">0</b> ฿ &bull; Taglia: <b id="ui-bounty">0</b> ฿ &bull; Nave: <b id="ui-ship-hp">100/100</b>
+                        </div>
+                    </div>
+                </div>
+                <div class="nav-controls">
+                    <button class="btn-ui" onclick="toggleMenu()">CIURMA, EQUIP & NAVE</button>
+                    <button class="btn-ui" onclick="saveGame()">SALVA</button>
+                </div>
+            </div>
+            <canvas id="world-canvas"></canvas>
+            <div class="map-hint">Tocca o clicca sul mare o su un'isola per navigare</div>
+
+            <div id="island-hud" class="island-hud" style="display:none;">
+                <h3 id="island-name">Isola</h3>
+                <p id="island-desc">Descrizione...</p>
+                <div class="island-actions">
+                    <button onclick="exploreIsland()">Esplora & Combatti</button>
+                    <button onclick="visitTavern()">Taverna & Ciurma</button>
+                    <button onclick="visitShop()">Porto & Bottega</button>
+                    <button onclick="leaveIsland()">Salpa in Mare</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCHERMATA COMBATTIMENTO (STILE LEGEND OF DRAGOON) -->
+        <div id="combat-screen" class="screen">
+            <div class="combat-header">
+                <div id="enemy-party"></div>
+            </div>
+            <canvas id="combat-canvas"></canvas>
+            <div id="addition-ring-container"></div>
+            <div id="combat-dialogue" class="manga-bubble">Preparati alla battaglia!</div>
+            <div class="combat-footer">
+                <div id="player-party-status"></div>
+                <div id="combat-actions">
+                    <button id="btn-attack" onclick="combatAttack()">ATTACCO (Combo)</button>
+                    <button id="btn-skill" onclick="showSkillsMenu()">TECNICA</button>
+                    <button id="btn-item" onclick="showItemsMenu()">OGGETTI</button>
+                    <button id="btn-awaken" onclick="combatAwaken()">RISVEGLIO / GEAR</button>
+                    <button id="btn-flee" onclick="combatFlee()">FUGA</button>
+                </div>
+            </div>
+            <div id="skill-selector" class="sub-panel" style="display:none;"></div>
+            <div id="item-selector" class="sub-panel" style="display:none;"></div>
+        </div>
+
+        <!-- MENU GDR COMPLETO (CIURMA, EQUIP, NAVE, INVENTARIO, JOLLY ROGER) -->
+        <div id="menu-overlay" class="modal" style="display:none;">
+            <div class="modal-content large">
+                <span class="close-btn" onclick="toggleMenu()">&times;</span>
+                <div class="tabs">
+                    <button class="tab-btn active" id="btn-tab-crew" onclick="switchTab('tab-crew')">CIURMA & EQUIP</button>
+                    <button class="tab-btn" id="btn-tab-ship" onclick="switchTab('tab-ship')">LA NAVE</button>
+                    <button class="tab-btn" id="btn-tab-inventory" onclick="switchTab('tab-inventory')">ZAINO</button>
+                    <button class="tab-btn" id="btn-tab-jolly" onclick="switchTab('tab-jolly')">JOLLY ROGER</button>
+                    <button class="tab-btn" id="btn-tab-log" onclick="switchTab('tab-log')">DIARIO</button>
+                </div>
+
+                <div id="tab-crew" class="tab-pane active">
+                    <div class="crew-split">
+                        <div class="crew-list" id="crew-member-list"></div>
+                        <div class="crew-details" id="crew-details-panel"></div>
+                    </div>
+                </div>
+
+                <div id="tab-ship" class="tab-pane">
+                    <div class="ship-panel">
+                        <div class="ship-header">
+                            <div>
+                                <h2 id="ship-name">Going Merry</h2>
+                                <p id="ship-crew-caption">Bandiera issata sull'albero maestro</p>
+                            </div>
+                            <span id="ship-status" class="ship-hp-badge">Scafo: 100/100</span>
+                        </div>
+                        <div class="ship-grid">
+                            <div class="ship-upgrade-card">
+                                <h4>Scafo & Polena (Lv.<span id="lvl-hull">1</span>)</h4>
+                                <p>Aumenta integrità della nave e resistenza alle tempeste.</p>
+                                <button onclick="upgradeShip('hull')">Potenzia (<span id="cost-hull">300</span> ฿)</button>
+                            </div>
+                            <div class="ship-upgrade-card">
+                                <h4>Vele & Timone (Lv.<span id="lvl-sails">1</span>)</h4>
+                                <p>Aumenta la velocità di navigazione sulla mappa.</p>
+                                <button onclick="upgradeShip('sails')">Potenzia (<span id="cost-sails">300</span> ฿)</button>
+                            </div>
+                            <div class="ship-upgrade-card">
+                                <h4>Arsenale Cannoni (Lv.<span id="lvl-cannons">1</span>)</h4>
+                                <p>Supporto d'artiglieria: bombarda i nemici all'inizio degli scontri!</p>
+                                <button onclick="upgradeShip('cannons')">Potenzia (<span id="cost-cannons">350</span> ฿)</button>
+                            </div>
+                            <div class="ship-upgrade-card">
+                                <h4>Cambusa & Infermeria (Lv.<span id="lvl-galley">1</span>)</h4>
+                                <p>Cura la ciurma quando salpi da un'isola e potenzia i cibi.</p>
+                                <button onclick="upgradeShip('galley')">Potenzia (<span id="cost-galley">250</span> ฿)</button>
+                            </div>
+                        </div>
+                        <div class="ship-actions-bar">
+                            <button onclick="repairShip()">Ripara Scafo al 100% (100 ฿)</button>
+                            <button onclick="cookBanquet()">Banchetto in Cambusa (+HP e +SP Ciurma)</button>
+                        </div>
+                        <div class="ship-roles">
+                            <h3>Postazioni a Bordo</h3>
+                            <div id="ship-roles-list"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tab-inventory" class="tab-pane">
+                    <div class="inventory-container">
+                        <div class="inv-section">
+                            <h3>Oggetti & Cibi</h3>
+                            <div id="inv-items-grid" class="item-grid"></div>
+                        </div>
+                        <div class="inv-section">
+                            <h3>Armi, Vestiti & Reliquie</h3>
+                            <div id="inv-equip-grid" class="item-grid"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tab-jolly" class="tab-pane">
+                    <h3>Vessillo Ufficiale della Ciurma</h3>
+                    <p>Personalizza la bandiera che sventola sulla tua nave e nell'interfaccia di gioco.</p>
+                    <div class="jolly-ingame-wrap">
+                        <canvas id="ingame-jolly-canvas" width="200" height="200"></canvas>
+                        <div class="jolly-controls">
+                            <label>Sfondo:
+                                <select id="ig-jr-bg" onchange="applyIngameJolly()">
+                                    <option value="#111111">Nero Pirata</option>
+                                    <option value="#7a1616">Rosso Cremisi</option>
+                                    <option value="#132c4a">Blu Abisso</option>
+                                    <option value="#2c1d11">Marrone Cuoio</option>
+                                </select>
+                            </label>
+                            <label>Simbolo Dietro:
+                                <select id="ig-jr-back" onchange="applyIngameJolly()">
+                                    <option value="bones">Ossa Incrociate</option>
+                                    <option value="swords">Sciabole Incrociate</option>
+                                    <option value="anchor">Ancora Dorata</option>
+                                    <option value="flames">Fiamme / Sole</option>
+                                </select>
+                            </label>
+                            <label>Copricapo:
+                                <select id="ig-jr-hat" onchange="applyIngameJolly()">
+                                    <option value="captain">Cappello da Capitano</option>
+                                    <option value="bandana">Bandana Pirata</option>
+                                    <option value="crown">Corona Reale</option>
+                                    <option value="horns">Elmo Cornuto</option>
+                                    <option value="strawhat">Cappello di Paglia</option>
+                                </select>
+                            </label>
+                            <label>Segno Distintivo:
+                                <select id="ig-jr-scar" onchange="applyIngameJolly()">
+                                    <option value="none">Nessuno</option>
+                                    <option value="eye_scar">Cicatrice sull'Occhio</option>
+                                    <option value="eyepatch">Benda sull'Occhio</option>
+                                    <option value="moustache">Baffi da Corsaro</option>
+                                </select>
+                            </label>
+                            <label>Colore Accenti:
+                                <input type="color" id="ig-jr-accent" value="#f1a208" onchange="applyIngameJolly()">
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tab-log" class="tab-pane">
+                    <h3>Diario di Bordo & Missioni</h3>
+                    <div id="quest-log-list"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODALI PORTUALI -->
+        <div id="shop-modal" class="modal" style="display:none;">
+            <div class="modal-content">
+                <span class="close-btn" onclick="closeShop()">&times;</span>
+                <h2 class="panel-title">EMPORIO & ARMERIA PORTUALE</h2>
+                <div id="shop-items-list" class="shop-grid"></div>
+            </div>
+        </div>
+
+        <div id="tavern-modal" class="modal" style="display:none;">
+            <div class="modal-content">
+                <span class="close-btn" onclick="closeTavern()">&times;</span>
+                <h2 class="panel-title">TAVERNA DEI PIRATI</h2>
+                <div id="tavern-content"></div>
+            </div>
+        </div>
+
+        <div id="credits-modal" class="modal" style="display:none;">
+            <div class="modal-content">
+                <span class="close-btn" onclick="toggleModal('credits-modal')">&times;</span>
+                <h2>One Piece: Grand Odyssey</h2>
+                <p>GDR Open World offline con doppia rotta narrativa (Canonica & Parallela), editor Jolly Roger personalizzato, gestione completa di ciurma e nave, e combattimenti a combo ritmiche stile <i>The Legend of Dragoon</i>.</p>
+                <p style="margin-top:10px;"><strong>Comandi Combattimento:</strong> Tocca lo schermo o premi <b>SPAZIO</b> quando l'anello azzurro coincide con il cerchio bersaglio per concatenare i colpi!</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/jolly.js"></script>
+    <script src="js/management.js"></script>
+    <script src="js/combat.js"></script>
+    <script src="js/world.js"></script>
+    <script src="js/story.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js').catch(() => {});
+        }
+    </script>
+</body>
+</html>

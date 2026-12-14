@@ -1,0 +1,14 @@
+{
+  "name": "One Piece: Grand Odyssey",
+  "short_name": "Grand Odyssey",
+  "description": "GDR Open World offline a tema One Piece con Jolly Roger personalizzato e combattimenti stile Legend of Dragoon.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1a1108",
+  "theme_color": "#1a1108",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
