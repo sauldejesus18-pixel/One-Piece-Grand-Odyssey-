@@ -36,11 +36,7 @@ function switchTab(tabId) {
     if (tabId === 'tab-ship') renderShipTab();
     if (tabId === 'tab-inventory') renderInventoryTab();
     if (tabId === 'tab-jolly') {
-        document.getElementById('ig-jr-bg').value = player.jollyRoger.bg;
-        document.getElementById('ig-jr-back').value = player.jollyRoger.back;
-        document.getElementById('ig-jr-hat').value = player.jollyRoger.hat;
-        document.getElementById('ig-jr-scar').value = player.jollyRoger.scar;
-        document.getElementById('ig-jr-accent').value = player.jollyRoger.accent;
+        writeJollyToUI('ig', player.jollyRoger);
         drawJollyRoger(document.getElementById('ingame-jolly-canvas'), player.jollyRoger);
     }
     if (tabId === 'tab-log') renderLogTab();

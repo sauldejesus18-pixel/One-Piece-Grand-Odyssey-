@@ -1,11 +1,9 @@
-# One Piece: Grand Odyssey (v0.3)
+# One Piece: Grand Odyssey 2.5D (v0.4)
 
-GDR Open World offline a tema One Piece con doppia campagna (**Rotta Canonica** vs **Rotta Parallela**), **Editor Jolly Roger personalizzato**, gestione completa di ciurma, equipaggiamento e nave, e combattimenti a turni con combo ritmiche ispirate a *The Legend of Dragoon*.
+GDR Open World offline a tema One Piece con **personaggi 2.5D animati**, **combattimenti con attacchi visibili ed effetti speciali**, **isole e ponte della nave percorribili a piedi**, ed **Editor Jolly Roger Avanzato**.
 
-## Installazione come App (PWA) & Gioco Offline
-1. Estrai l'archivio ZIP.
-2. **In locale:** Apri `index.html` con qualsiasi browser per giocare subito senza connessione Internet.
-3. **Su GitHub Pages (App installabile su Smartphone/PC):**
-   - Carica tutti i file nella root di un repository GitHub pubblico.
-   - Attiva **GitHub Pages** (`Settings` -> `Pages` -> Branch `main` / `/root`).
-   - Apri il link generato dal tuo browser e seleziona **Installa App / Aggiungi alla schermata Home**.
+## Novità v0.4
+- **Personaggi 2.5D Animati:** Sprite multi-livello per Luffy, Zoro, Nami, Usopp, Sanji, Arlong e Capitani personalizzati.
+- **Attacchi Visibili in Battaglia:** Scatti in avanti, fendenti luminosi, fiamme, fulmini, numeri di danno fluttuanti e tremolio della telecamera.
+- **Isole & Ponte Nave Esplorabili:** Sbarca sulle isole o sali sul ponte della Going Merry per muoverti a piedi, aprire forzieri e parlare con la ciurma.
+- **Editor Jolly Roger Avanzato:** Personalizza forma della bandiera, motivo dello sfondo, stile del teschio, espressione degli occhi, simbolo dietro, copricapo, segni distintivi e 4 colori.

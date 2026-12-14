@@ -1,7 +1,7 @@
 let player = {
     mode: 'canon',
     crewName: 'Ciurma di Cappello di Paglia',
-    jollyRoger: { bg: '#111111', back: 'bones', hat: 'strawhat', scar: 'none', accent: '#f1a208' },
+    jollyRoger: defaultJollyConfig(),
     crew: [],
     ship: { name: 'Going Merry', hp: 100, maxHp: 100, upgrades: { hull: 1, sails: 1, cannons: 1, galley: 1 } },
     berry: 1000, bounty: 0,
@@ -26,6 +26,8 @@ function triggerInstall() {
 }
 
 window.onload = () => {
+    buildJollyEditorUI('jr-controls-creation', 'jr', 'updateJollyPreview');
+    buildJollyEditorUI('jr-controls-ingame', 'ig', 'applyIngameJolly');
     if (localStorage.getItem('grand_odyssey_save_v1')) document.getElementById('btn-continue').style.display = 'block';
     updateJollyPreview();
 };
@@ -44,7 +46,7 @@ function selectMode(mode) {
 function updateStyleDesc() {
     const s = document.getElementById('char-style').value;
     const d = document.getElementById('style-desc');
-    if (s === 'Spadaccino') d.innerText = 'Maestro delle lame: alto attacco e combo veloci.';
+    if (s === 'Spadaccino') d.innerText = 'Maestro delle lame: alto attacco e fendenti rapidi.';
     if (s === 'Lottatore') d.innerText = 'Combattente corpo a corpo: HP e Difesa superiori.';
     if (s === 'Tiratore') d.innerText = 'Tiratore scelto: alta agilità e rapidità di azione.';
 }
@@ -55,5 +57,9 @@ function toggleModal(modalId) { const modal = document.getElementById(modalId); 
 function saveGame() { localStorage.setItem('grand_odyssey_save_v1', JSON.stringify(player)); alert('Partita salvata offline con successo!'); }
 function loadGame() {
     const saved = localStorage.getItem('grand_odyssey_save_v1');
-    if (saved) { player = JSON.parse(saved); showScreen('world-screen'); initWorld(); updateUI(); }
+    if (saved) {
+        player = JSON.parse(saved);
+        player.jollyRoger = { ...defaultJollyConfig(), ...(player.jollyRoger || {}) };
+        showScreen('world-screen'); initWorld(); updateUI();
+    }
 }

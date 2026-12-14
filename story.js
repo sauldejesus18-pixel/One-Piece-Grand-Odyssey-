@@ -1,26 +1,24 @@
 function initiateStory() {
     if (player.mode === 'canon') {
         player.crewName = "Ciurma di Cappello di Paglia";
-        player.jollyRoger = { bg: '#111111', back: 'bones', hat: 'strawhat', scar: 'none', accent: '#f1a208' };
+        player.jollyRoger = {
+            ...defaultJollyConfig(),
+            shape: 'rect', pattern: 'solid', bg: '#111111', back: 'bones',
+            skullStyle: 'classic', eyes: 'normal', hat: 'strawhat', scar: 'none', accent: '#f1a208'
+        };
         player.crew = [{
-            name: 'Monkey D. Luffy', role: 'Capitano',
+            id: 'luffy', name: 'Monkey D. Luffy', role: 'Capitano', style: 'Lottatore',
             bio: 'Ragazzo dal cappello di paglia che ha mangiato il frutto Gom Gom e punta a diventare il Re dei Pirati.',
             level: 1, exp: 0, hp: 110, maxHp: 110, sp: 0,
             stats: { atk: 19, def: 9, spd: 12 },
             fruit: GAME_DATA.fruits.gomgom.name,
             equip: { weapon: null, armor: null, accessory: null }
         }];
-        player.quests = [{ id: 'c1', title: 'Verso la Rotta Maggiore', desc: 'Esplora le isole del Mare Orientale, raduna i tuoi compagni e sconfiggi Arlong.', status: 'active' }];
+        player.quests = [{ id: 'c1', title: 'Verso la Rotta Maggiore', desc: 'Esplora le isole a piedi, raduna i tuoi compagni e sconfiggi Arlong.', status: 'active' }];
     } else {
         const capName = document.getElementById('char-name').value.trim() || 'Capitano';
         player.crewName = document.getElementById('crew-name').value.trim() || "Pirati della Nuova Era";
-        player.jollyRoger = {
-            bg: document.getElementById('jr-bg').value,
-            back: document.getElementById('jr-back').value,
-            hat: document.getElementById('jr-hat').value,
-            scar: document.getElementById('jr-scar').value,
-            accent: document.getElementById('jr-accent').value
-        };
+        player.jollyRoger = readJollyFromUI('jr');
         const style = document.getElementById('char-style').value;
         const fruitChoice = document.getElementById('char-fruit').value;
         let fruitName = 'Nessuno (Haki Puro)';
@@ -31,7 +29,7 @@ function initiateStory() {
             fruitName = GAME_DATA.fruits.mysterious.name;
         }
         player.crew = [{
-            name: capName, role: 'Capitano',
+            id: 'custom_cap', name: capName, role: 'Capitano', style: style,
             bio: `Fondatore dei ${player.crewName}, partito per scrivere la propria leggenda nei mari.`,
             level: 1, exp: 0,
             hp: style === 'Lottatore' ? 125 : 105, maxHp: style === 'Lottatore' ? 125 : 105,
@@ -40,7 +38,7 @@ function initiateStory() {
             fruit: fruitName,
             equip: { weapon: null, armor: null, accessory: null }
         }];
-        player.quests = [{ id: 'p1', title: 'Il Vessillo di una Nuova Ciurma', desc: 'Visita le taverne delle isole per arruolare compagni e far crescere il tuo potere.', status: 'active' }];
+        player.quests = [{ id: 'p1', title: 'Il Vessillo di una Nuova Ciurma', desc: 'Sbarca sulle isole, visita le taverne per arruolare compagni e potenzia la nave.', status: 'active' }];
     }
 }
 
@@ -69,7 +67,7 @@ function visitTavern() {
             <button onclick="recruitMember('${nextRecruit.id}')">Arruola nella Ciurma!</button>
         </div>`;
     } else {
-        content.innerHTML = `<p style="margin-top:12px;">Hai già arruolato tutti i compagni disponibili nel Mare Orientale!</p>`;
+        content.innerHTML = `<p style="margin-top:12px;">Hai già arruolato tutti i compagni disponibili nel Mare Orientale! Li troverai anche sul ponte della nave.</p>`;
     }
 }
 
@@ -78,7 +76,7 @@ function recruitMember(id) {
     const rec = pool.find(r => r.id === id);
     if (!rec) return;
     player.crew.push({ id: rec.id, name: rec.name, role: rec.role, bio: rec.bio, level: 1, exp: 0, hp: rec.maxHp, maxHp: rec.maxHp, sp: 0, stats: { atk: rec.atk, def: rec.def, spd: 10 }, fruit: null, equip: { weapon: null, armor: null, accessory: null } });
-    alert(`${rec.name} si è unito ai ${player.crewName}!`);
+    alert(`${rec.name} si è unito ai ${player.crewName}! Ora ti seguirà sulle isole e sul ponte della nave.`);
     closeTavern();
 }
 
